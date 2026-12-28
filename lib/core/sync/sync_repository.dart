@@ -195,11 +195,8 @@ class SyncRepository {
     } else if (changes is List) {
       for (final item in changes) {
         if (item is Map<String, dynamic>) {
-          final entity = (item['entity'] ?? '').toString();
-          final data = item['data'] is Map<String, dynamic>
-              ? item['data'] as Map<String, dynamic>
-              : item;
-          await _upsertEntity(txn, entity, data, now);
+          final change = SyncChange.fromJson(item);
+          await _upsertEntity(txn, change.entity, change.data, now);
         }
       }
     }

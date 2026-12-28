@@ -33,6 +33,35 @@ class OutboxMutation {
   }
 }
 
+class SyncChange {
+  const SyncChange({
+    required this.entity,
+    required this.operation,
+    required this.data,
+  });
+
+  final String entity;
+  final String operation;
+  final Map<String, dynamic> data;
+
+  factory SyncChange.fromJson(Map<String, dynamic> json) {
+    final entity = (json['entity'] ?? '').toString();
+    final operation = (json['op'] ?? json['operation'] ?? 'upsert').toString();
+    final record = json['record'] is Map<String, dynamic>
+        ? json['record'] as Map<String, dynamic>
+        : json['data'] is Map<String, dynamic>
+        ? json['data'] as Map<String, dynamic>
+        : json;
+    final data = Map<String, dynamic>.from(record);
+
+    final id = json['id'] ?? json['courseId'] ?? json['lessonId'];
+    if (id != null) data['id'] = id;
+    if (operation == 'delete') data['deleted'] = true;
+
+    return SyncChange(entity: entity, operation: operation, data: data);
+  }
+}
+
 enum SyncPhase { idle, syncing, offline, error }
 
 class SyncState {
