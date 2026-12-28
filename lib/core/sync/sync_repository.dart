@@ -119,7 +119,8 @@ class SyncRepository {
 
     while (hasMore) {
       try {
-        final page = await dioClient.request>(
+      final page = await dioClient.request<Map<String, dynamic>>(
+
           (dio) => dio.get(
             '/sync/pull',
             queryParameters: {

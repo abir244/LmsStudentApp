@@ -28,10 +28,7 @@ class AuthRepository {
         '/auth/login',
         data: {'email': email.trim(), 'password': password},
       ),
-      (data, _) {
-        final map = data as Map<String, dynamic>;
-        return AuthSession.fromJson(map);
-      },
+      (data, _) => AuthSession.fromJson(data as Map<String, dynamic>),
     );
 
     await secureStorage.saveSession(
@@ -48,7 +45,7 @@ class AuthRepository {
     if (!hasSession) return null;
 
     return dioClient.request<UserModel>(
-      (dio) => dio.get('/auth/me'),
+      (dio) => dio.get('/me'),
       (data, _) => UserModel.fromJson(data as Map<String, dynamic>),
     );
   }

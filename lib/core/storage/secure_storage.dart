@@ -12,6 +12,8 @@ class SecureStorageService {
 
   Future<String?> getAccessToken() => _storage.read(key: _accessTokenKey);
 
+  Future<String?> getRefreshToken() => _storage.read(key: _refreshTokenKey);
+
   Future<void> saveSession({
     required String accessToken,
     required String refreshToken,
@@ -26,5 +28,13 @@ class SecureStorageService {
     await _storage.delete(key: _accessTokenKey);
     await _storage.delete(key: _refreshTokenKey);
     await _storage.delete(key: _userIdKey);
+  }
+
+  Future<void> updateTokens({
+    required String accessToken,
+    required String refreshToken,
+  }) async {
+    await _storage.write(key: _accessTokenKey, value: accessToken);
+    await _storage.write(key: _refreshTokenKey, value: refreshToken);
   }
 }
