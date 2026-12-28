@@ -31,13 +31,30 @@ class NoteModel {
   }
 
   factory NoteModel.fromMap(Map<String, dynamic> map) {
+    final rawUpdated = map['updated_at'] ?? map['updatedAt'];
+    int timestamp;
+    if (rawUpdated is int) {
+      timestamp = rawUpdated;
+    } else if (rawUpdated is num) {
+      timestamp = rawUpdated.toInt();
+    } else if (rawUpdated is String) {
+      timestamp = int.tryParse(rawUpdated) ??
+          DateTime.tryParse(rawUpdated)?.millisecondsSinceEpoch ??
+          DateTime.now().millisecondsSinceEpoch;
+    } else {
+      timestamp = DateTime.now().millisecondsSinceEpoch;
+    }
+
+    final rawDeleted = map['is_deleted'] ?? map['isDeleted'];
+    final bool isDel = rawDeleted == true || rawDeleted == 1 || rawDeleted == '1';
+
     return NoteModel(
-      id: map['id'] as String,
-      courseId: (map['course_id'] ?? '').toString(),
-      lessonId: map['lesson_id'] as String?,
-      content: (map['content'] ?? '').toString(),
-      updatedAt: DateTime.fromMillisecondsSinceEpoch(map['updated_at'] as int),
-      isDeleted: (map['is_deleted'] as int? ?? 0) == 1,
+      id: (map['id'] ?? '').toString(),
+      courseId: (map['course_id'] ?? map['courseId'] ?? 'general').toString(),
+      lessonId: (map['lesson_id'] ?? map['lessonId'])?.toString(),
+      content: (map['content'] ?? map['body'] ?? '').toString(),
+      updatedAt: DateTime.fromMillisecondsSinceEpoch(timestamp),
+      isDeleted: isDel,
     );
   }
 }

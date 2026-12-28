@@ -10,14 +10,19 @@ class NotificationsView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notifications = ref.watch(notificationsViewModelProvider);
+
     return Scaffold(
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Notifications'),
+        title: const Text('Notifications', style: TextStyle(fontWeight: FontWeight.w800)),
         actions: [
           TextButton(
             onPressed: () =>
                 ref.read(notificationsViewModelProvider.notifier).markAllAsRead(),
-            child: const Text('Mark all read'),
+            child: const Text(
+              'Mark all read',
+              style: TextStyle(color: AppColors.brandBlue, fontWeight: FontWeight.w600),
+            ),
           ),
         ],
       ),
@@ -36,19 +41,19 @@ class NotificationsView extends ConsumerWidget {
                   children: [
                     Icon(
                       Icons.notifications_none_rounded,
-                      size: 52,
-                      color: AppColors.textSecondary,
+                      size: 48,
+                      color: AppColors.textMuted,
                     ),
                     SizedBox(height: 12),
                     Text(
                       'You are all caught up',
-                      style: TextStyle(fontWeight: FontWeight.w700),
+                      style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.textPrimary, fontSize: 16),
                     ),
-                    SizedBox(height: 5),
+                    SizedBox(height: 4),
                     Text(
                       'New learning updates will appear here.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: AppColors.textSecondary),
+                      style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
                     ),
                   ],
                 ),
@@ -61,34 +66,45 @@ class NotificationsView extends ConsumerWidget {
             },
             child: ListView.separated(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
               itemCount: items.length,
               separatorBuilder: (_, __) => const SizedBox(height: 10),
               itemBuilder: (context, index) {
                 final item = items[index];
                 return Card(
                   child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: item.isRead
-                          ? AppColors.border
-                          : AppColors.primary.withValues(alpha: 0.12),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    leading: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: item.isRead
+                            ? AppColors.border.withValues(alpha: 0.5)
+                            : AppColors.blueTagBg,
+                        shape: BoxShape.circle,
+                      ),
                       child: Icon(
                         item.isRead
                             ? Icons.notifications_none_rounded
                             : Icons.notifications_active_rounded,
                         color: item.isRead
-                            ? AppColors.textSecondary
-                            : AppColors.primary,
+                            ? AppColors.textMuted
+                            : AppColors.brandBlue,
+                        size: 20,
                       ),
                     ),
                     title: Text(
                       item.title,
                       style: TextStyle(
-                        fontWeight:
-                            item.isRead ? FontWeight.w500 : FontWeight.w800,
+                        fontWeight: item.isRead ? FontWeight.w600 : FontWeight.w800,
+                        color: AppColors.textPrimary,
+                        fontSize: 14,
                       ),
                     ),
-                    subtitle: Text(item.body),
+                    subtitle: Text(
+                      item.body,
+                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                    ),
                     onTap: () => ref
                         .read(notificationsViewModelProvider.notifier)
                         .markAsRead(item.id),

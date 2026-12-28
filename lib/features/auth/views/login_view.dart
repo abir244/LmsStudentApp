@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/offline_banner.dart';
 import '../view_models/auth_view_model.dart';
 
 class LoginView extends ConsumerStatefulWidget {
@@ -17,7 +18,18 @@ class _LoginViewState extends ConsumerState<LoginView> {
   bool _obscurePassword = true;
 
   @override
+  void initState() {
+    super.initState();
+    _emailController.addListener(_onFieldChanged);
+  }
+
+  void _onFieldChanged() {
+    setState(() {});
+  }
+
+  @override
   void dispose() {
+    _emailController.removeListener(_onFieldChanged);
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -38,96 +50,129 @@ class _LoginViewState extends ConsumerState<LoginView> {
     final authState = authAsync.valueOrNull;
 
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFFF8FAFC), Color(0xFFEFF4FF)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-        ),
-        child: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final wide = constraints.maxWidth >= 850;
-              final form = _LoginForm(
-                formKey: _formKey,
-                emailController: _emailController,
-                passwordController: _passwordController,
-                obscurePassword: _obscurePassword,
-                isLoading: isLoading,
-                errorMessage: authState?.errorMessage,
-                fieldErrors: authState?.fieldErrors ?? const {},
-                onSubmit: _submit,
-                onTogglePassword: () {
-                  setState(() => _obscurePassword = !_obscurePassword);
-                },
-              );
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final wide = constraints.maxWidth >= 850;
+            final formWidget = _LoginForm(
+              formKey: _formKey,
+              emailController: _emailController,
+              passwordController: _passwordController,
+              obscurePassword: _obscurePassword,
+              isLoading: isLoading,
+              errorMessage: authState?.errorMessage,
+              fieldErrors: authState?.fieldErrors ?? const {},
+              onSubmit: _submit,
+              onTogglePassword: () {
+                setState(() => _obscurePassword = !_obscurePassword);
+              },
+            );
 
-              if (!wide) {
-                return SingleChildScrollView(
-                  padding: const EdgeInsets.all(24),
+            if (!wide) {
+              return Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 460),
+                    constraints: const BoxConstraints(maxWidth: 420),
                     child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const SizedBox(height: 30),
-                        const _BrandHeader(),
-                        const SizedBox(height: 34),
-                        form,
+                        const _EduFlowLogo(),
+                        const SizedBox(height: 24),
+                        Text(
+                          'Welcome back',
+                          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                                color: AppColors.textPrimary,
+                                fontWeight: FontWeight.w800,
+                              ),
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'Continue your learning journey',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 15,
+                          ),
+                        ),
+                        const SizedBox(height: 32),
+                        formWidget,
+                        const SizedBox(height: 24),
+                        const OfflineBannerPill(
+                          message: 'Offline Mode Enabled',
+                          icon: Icons.offline_bolt_outlined,
+                        ),
                       ],
                     ),
                   ),
-                );
-              }
-
-              return Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1120),
-                  child: Row(
-                    children: [
-                      const Expanded(child: _BrandPanel()),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.all(48),
-                          child: form,
-                        ),
-                      ),
-                    ],
-                  ),
                 ),
               );
-            },
-          ),
+            }
+
+            return Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1050),
+                child: Row(
+                  children: [
+                    const Expanded(child: _BrandPanel()),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.all(48),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            formWidget,
+                            const SizedBox(height: 24),
+                            const OfflineBannerPill(
+                              message: 'Offline Mode Enabled',
+                              icon: Icons.offline_bolt_outlined,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
         ),
       ),
     );
   }
 }
 
-class _BrandHeader extends StatelessWidget {
-  const _BrandHeader();
+class _EduFlowLogo extends StatelessWidget {
+  const _EduFlowLogo();
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        const _Logo(),
-        const SizedBox(height: 16),
-        Text(
-          'Learn anywhere.',
-          style: Theme.of(context)
-              .textTheme
-              .headlineMedium
-              ?.copyWith(fontWeight: FontWeight.w900),
+    return Container(
+      width: 72,
+      height: 72,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: AppColors.brandBlue.withValues(alpha: 0.4),
+          width: 2,
         ),
-        const SizedBox(height: 6),
-        const Text(
-          'Keep learning even when your connection does not.',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: AppColors.textSecondary),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: const Center(
+        child: Icon(
+          Icons.school_outlined,
+          size: 38,
+          color: AppColors.brandBlue,
         ),
-      ],
+      ),
     );
   }
 }
@@ -142,7 +187,7 @@ class _BrandPanel extends StatelessWidget {
       padding: const EdgeInsets.all(48),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [AppColors.primary, Color(0xFF3158C7)],
+          colors: [AppColors.heroBlueStart, AppColors.heroBlueEnd],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -152,29 +197,35 @@ class _BrandPanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const _Logo(light: true),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: const Icon(Icons.school_rounded, size: 36, color: Colors.white),
+          ),
           const SizedBox(height: 30),
           Text(
-            'Your classroom,\nwherever you are.',
+            'EduFlow: Offline-First\nLifelong Learning',
             style: Theme.of(context).textTheme.displaySmall?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w900,
-              height: 1.12,
-            ),
+                  color: Colors.white,
+                  fontWeight: FontWeight.w800,
+                  height: 1.15,
+                ),
           ),
           const SizedBox(height: 18),
           const Text(
-            'Continue courses, save notes, and keep your progress in sync — '
-            'even with an unstable connection.',
-            style: TextStyle(color: Colors.white70, height: 1.6),
+            'Continue courses, manage syllabus, save notes, and keep your progress in sync seamlessly.',
+            style: TextStyle(color: Colors.white70, height: 1.6, fontSize: 15),
           ),
           const SizedBox(height: 36),
           const Row(
             children: [
-              Icon(Icons.cloud_done_outlined, color: Colors.white),
+              Icon(Icons.offline_pin_outlined, color: Colors.white),
               SizedBox(width: 10),
               Text(
-                'Offline-first learning',
+                'Flutter · Material 3 Architecture',
                 style: TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w700,
@@ -183,29 +234,6 @@ class _BrandPanel extends StatelessWidget {
             ],
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _Logo extends StatelessWidget {
-  const _Logo({this.light = false});
-
-  final bool light;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 68,
-      height: 68,
-      decoration: BoxDecoration(
-        color: light ? Colors.white : AppColors.primary,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Icon(
-        Icons.school_rounded,
-        size: 38,
-        color: light ? AppColors.primary : Colors.white,
       ),
     );
   }
@@ -236,103 +264,173 @@ class _LoginForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: 0,
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Form(
-          key: formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Welcome back',
-                style: Theme.of(context)
-                    .textTheme
-                    .headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.w900),
+    final emailText = emailController.text.trim();
+    final isEmailValid = emailText.contains('@') && emailText.contains('.');
+
+    return Form(
+      key: formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (errorMessage != null) ...[
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.errorBg,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
               ),
-              const SizedBox(height: 6),
-              const Text(
-                'Sign in to continue your learning.',
-                style: TextStyle(color: AppColors.textSecondary),
+              child: Text(
+                errorMessage!,
+                style: const TextStyle(color: AppColors.error, fontSize: 13),
               ),
-              const SizedBox(height: 24),
-              if (errorMessage != null) ...[
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppColors.error.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    errorMessage!,
-                    style: const TextStyle(color: AppColors.error),
-                  ),
+            ),
+            const SizedBox(height: 16),
+          ],
+          // Email Label & Input
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              'Email Address',
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          TextFormField(
+            controller: emailController,
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: AppColors.textPrimary,
+            ),
+            decoration: InputDecoration(
+              hintText: 'name@domain.com',
+              errorText: fieldErrors['email'],
+              suffixIcon: isEmailValid
+                  ? const Icon(Icons.check_rounded, color: AppColors.success, size: 20)
+                  : null,
+            ),
+            validator: (value) =>
+                value == null || value.trim().isEmpty ? 'Enter your email' : null,
+          ),
+          const SizedBox(height: 16),
+          // Password Label & Input
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              'Password',
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          TextFormField(
+            controller: passwordController,
+            obscureText: obscurePassword,
+            textInputAction: TextInputAction.done,
+            onFieldSubmitted: (_) => onSubmit(),
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: AppColors.textPrimary,
+            ),
+            decoration: InputDecoration(
+              hintText: '••••••••••••',
+              errorText: fieldErrors['password'],
+              suffixIcon: IconButton(
+                onPressed: onTogglePassword,
+                icon: Icon(
+                  obscurePassword
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                  size: 20,
+                  color: AppColors.textSecondary,
                 ),
-                const SizedBox(height: 16),
-              ],
-              TextFormField(
-                controller: emailController,
-                keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(
-                  labelText: 'Email address',
-                  prefixIcon: const Icon(Icons.mail_outline_rounded),
-                  errorText: fieldErrors['email'],
-                ),
-                validator: (value) => value == null || value.trim().isEmpty
-                    ? 'Enter your email'
-                    : null,
               ),
-              const SizedBox(height: 14),
-              TextFormField(
-                controller: passwordController,
-                obscureText: obscurePassword,
-                textInputAction: TextInputAction.done,
-                onFieldSubmitted: (_) => onSubmit(),
-                decoration: InputDecoration(
-                  labelText: 'Password',
-                  prefixIcon: const Icon(Icons.lock_outline_rounded),
-                  errorText: fieldErrors['password'],
-                  suffixIcon: IconButton(
-                    onPressed: onTogglePassword,
-                    icon: Icon(
-                      obscurePassword
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
+            ),
+            validator: (value) =>
+                value == null || value.isEmpty ? 'Enter your password' : null,
+          ),
+          const SizedBox(height: 24),
+          // Sign In Button
+          FilledButton(
+            onPressed: isLoading ? null : onSubmit,
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.navyButton,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+              minimumSize: const Size.fromHeight(52),
+            ),
+            child: isLoading
+                ? const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Text(
+                    'Sign In',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                ),
-                validator: (value) =>
-                    value == null || value.isEmpty ? 'Enter your password' : null,
-              ),
-              const SizedBox(height: 22),
-              FilledButton(
-                onPressed: isLoading ? null : onSubmit,
-                child: isLoading
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Text('Sign in'),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Demo account: student@lms.test / password123',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 12,
+          ),
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              TextButton(
+                onPressed: () {},
+                child: const Text(
+                  'Forgot password?',
+                  style: TextStyle(
+                    color: AppColors.brandBlue,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
           ),
-        ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              TextButton(
+                onPressed: () {},
+                child: const Text(
+                  'Create an account',
+                  style: TextStyle(
+                    color: AppColors.brandBlue,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Demo: sarah.chen@design.edu / password123',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppColors.textMuted,
+              fontSize: 12,
+            ),
+          ),
+        ],
       ),
     );
   }
